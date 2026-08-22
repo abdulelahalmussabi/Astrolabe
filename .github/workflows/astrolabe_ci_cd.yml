@@ -1,0 +1,196 @@
+name: Astrolabe OS CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, release/* ]
+    tags: [ 'v*.*.*', 'v*' ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    name: Run Unit & Widget Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Java SDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Flutter SDK
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.22.x'
+          channel: 'stable'
+          cache: true
+
+      - name: Install Dependencies
+        run: flutter pub get
+
+      - name: Run Flutter Tests
+        run: flutter test
+
+  build-android:
+    name: Build & Deploy Android (Google Play Internal)
+    needs: test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Extract & Compute Version Numbers
+        id: versioning
+        shell: bash
+        run: |
+          # 1. استخراج Version Name من الـ Tag أو استخدام قيمة افتراضية للفروع
+          if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            VERSION_NAME="${GITHUB_REF_NAME#v}"
+          elif [[ "${{ github.ref }}" == refs/heads/main ]]; then
+            VERSION_NAME="1.0.0-rc"
+          else
+            VERSION_NAME="0.1.0-dev"
+          fi
+
+          # 2. تحديد Build Number تصاعدي فريد
+          BUILD_OFFSET=100
+          BUILD_NUMBER=$(( ${{ github.run_number }} + BUILD_OFFSET ))
+
+          # 3. تصدير المتغيرات لبيئة GitHub Actions
+          echo "VERSION_NAME=$VERSION_NAME" >> $GITHUB_ENV
+          echo "BUILD_NUMBER=$BUILD_NUMBER" >> $GITHUB_ENV
+          echo "version_name=$VERSION_NAME" >> $GITHUB_OUTPUT
+          echo "build_number=$BUILD_NUMBER" >> $GITHUB_OUTPUT
+
+          echo "🚀 جاهز للبناء بالإصدار: Version Name: $VERSION_NAME | Build Number: $BUILD_NUMBER"
+
+      - name: Patch pubspec.yaml Version
+        shell: bash
+        run: |
+          sed -i.bak -E "s/^version: .*/version: $VERSION_NAME+$BUILD_NUMBER/" pubspec.yaml
+          rm -f pubspec.yaml.bak
+          echo "📄 تم تحديث pubspec.yaml:"
+          grep "^version:" pubspec.yaml
+
+      - name: Setup Java SDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Flutter SDK
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.22.x'
+          channel: 'stable'
+          cache: true
+
+      - name: Install Dependencies
+        run: flutter pub get
+
+      - name: Build Android Release Bundle
+        run: |
+          flutter build appbundle --release \
+            --build-name=$VERSION_NAME \
+            --build-number=$BUILD_NUMBER
+
+      - name: Setup Ruby and Fastlane
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.2'
+          bundler-cache: true
+          working-directory: android
+
+      - name: Install Fastlane Plugins
+        working-directory: android
+        run: bundle install || gem install fastlane
+
+      - name: Deploy to Google Play via Fastlane
+        working-directory: android
+        env:
+          GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_PATH: ${{ runner.temp }}/play-service-account.json
+        run: |
+          echo "${{ secrets.GOOGLE_PLAY_JSON_KEY_BASE64 }}" | base64 --decode > $GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_PATH
+          bundle exec fastlane deploy_internal
+
+  build-ios:
+    name: Build & Deploy iOS (Apple TestFlight)
+    needs: test
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Extract & Compute Version Numbers
+        id: versioning
+        shell: bash
+        run: |
+          if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            VERSION_NAME="${GITHUB_REF_NAME#v}"
+          elif [[ "${{ github.ref }}" == refs/heads/main ]]; then
+            VERSION_NAME="1.0.0-rc"
+          else
+            VERSION_NAME="0.1.0-dev"
+          fi
+
+          BUILD_OFFSET=100
+          BUILD_NUMBER=$(( ${{ github.run_number }} + BUILD_OFFSET ))
+
+          echo "VERSION_NAME=$VERSION_NAME" >> $GITHUB_ENV
+          echo "BUILD_NUMBER=$BUILD_NUMBER" >> $GITHUB_ENV
+          echo "version_name=$VERSION_NAME" >> $GITHUB_OUTPUT
+          echo "build_number=$BUILD_NUMBER" >> $GITHUB_OUTPUT
+
+          echo "🚀 جاهز للبناء بالإصدار: Version Name: $VERSION_NAME | Build Number: $BUILD_NUMBER"
+
+      - name: Patch pubspec.yaml Version
+        shell: bash
+        run: |
+          sed -i.bak -E "s/^version: .*/version: $VERSION_NAME+$BUILD_NUMBER/" pubspec.yaml
+          rm -f pubspec.yaml.bak
+          echo "📄 تم تحديث pubspec.yaml:"
+          grep "^version:" pubspec.yaml
+
+      - name: Setup Flutter SDK
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.22.x'
+          channel: 'stable'
+          cache: true
+
+      - name: Install Dependencies
+        run: flutter pub get
+
+      - name: Build Signed iOS IPA
+        run: |
+          flutter build ipa --release --no-codesign \
+            --build-name=$VERSION_NAME \
+            --build-number=$BUILD_NUMBER
+
+      - name: Setup Ruby and Fastlane
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.2'
+          bundler-cache: true
+          working-directory: ios
+
+      - name: Install Fastlane Plugins
+        working-directory: ios
+        run: bundle install || gem install fastlane
+
+      - name: Deploy to TestFlight via Fastlane
+        working-directory: ios
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_CONTENT: ${{ secrets.ASC_KEY_CONTENT }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_ID_EMAIL: ${{ secrets.APPLE_ID_EMAIL }}
+        run: |
+          bundle exec fastlane beta

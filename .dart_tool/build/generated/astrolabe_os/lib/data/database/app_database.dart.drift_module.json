@@ -1,0 +1,137 @@
+{
+  "elements": {
+    "AppDatabase": {
+      "id": {
+        "library_uri": "package:astrolabe_os/data/database/app_database.dart",
+        "name": "AppDatabase"
+      },
+      "declaration": {
+        "source_uri": "package:astrolabe_os/data/database/app_database.dart",
+        "offset": 757,
+        "name": "AppDatabase"
+      },
+      "references": [
+        {
+          "library_uri": "package:astrolabe_os/data/database/tables.dart",
+          "name": "user_locations"
+        },
+        {
+          "library_uri": "package:astrolabe_os/data/database/tables.dart",
+          "name": "prayer_times_cache"
+        },
+        {
+          "library_uri": "package:astrolabe_os/data/database/tables.dart",
+          "name": "hijri_calendar_days"
+        },
+        {
+          "library_uri": "package:astrolabe_os/data/database/tables.dart",
+          "name": "islamic_events"
+        },
+        {
+          "library_uri": "package:astrolabe_os/data/database/tables.dart",
+          "name": "user_fasting_logs"
+        },
+        {
+          "library_uri": "package:astrolabe_os/data/database/tables.dart",
+          "name": "medications"
+        },
+        {
+          "library_uri": "package:astrolabe_os/data/database/tables.dart",
+          "name": "medication_schedules"
+        },
+        {
+          "library_uri": "package:astrolabe_os/data/database/tables.dart",
+          "name": "dose_logs"
+        },
+        {
+          "library_uri": "package:astrolabe_os/data/database/tables.dart",
+          "name": "wasfaty_prescriptions"
+        },
+        {
+          "library_uri": "package:astrolabe_os/data/database/tables.dart",
+          "name": "prescribed_items"
+        },
+        {
+          "library_uri": "package:astrolabe_os/data/database/tables.dart",
+          "name": "pharmacy_orders"
+        },
+        {
+          "library_uri": "package:astrolabe_os/data/database/tables.dart",
+          "name": "health_reminders_config"
+        },
+        {
+          "library_uri": "package:astrolabe_os/data/database/tables.dart",
+          "name": "circadian_activity_logs"
+        }
+      ],
+      "type": "database",
+      "tables": [
+        {
+          "library_uri": "package:astrolabe_os/data/database/tables.dart",
+          "name": "user_locations"
+        },
+        {
+          "library_uri": "package:astrolabe_os/data/database/tables.dart",
+          "name": "prayer_times_cache"
+        },
+        {
+          "library_uri": "package:astrolabe_os/data/database/tables.dart",
+          "name": "hijri_calendar_days"
+        },
+        {
+          "library_uri": "package:astrolabe_os/data/database/tables.dart",
+          "name": "islamic_events"
+        },
+        {
+          "library_uri": "package:astrolabe_os/data/database/tables.dart",
+          "name": "user_fasting_logs"
+        },
+        {
+          "library_uri": "package:astrolabe_os/data/database/tables.dart",
+          "name": "medications"
+        },
+        {
+          "library_uri": "package:astrolabe_os/data/database/tables.dart",
+          "name": "medication_schedules"
+        },
+        {
+          "library_uri": "package:astrolabe_os/data/database/tables.dart",
+          "name": "dose_logs"
+        },
+        {
+          "library_uri": "package:astrolabe_os/data/database/tables.dart",
+          "name": "wasfaty_prescriptions"
+        },
+        {
+          "library_uri": "package:astrolabe_os/data/database/tables.dart",
+          "name": "prescribed_items"
+        },
+        {
+          "library_uri": "package:astrolabe_os/data/database/tables.dart",
+          "name": "pharmacy_orders"
+        },
+        {
+          "library_uri": "package:astrolabe_os/data/database/tables.dart",
+          "name": "health_reminders_config"
+        },
+        {
+          "library_uri": "package:astrolabe_os/data/database/tables.dart",
+          "name": "circadian_activity_logs"
+        }
+      ],
+      "views": [],
+      "includes": [],
+      "queries": [],
+      "schema_version": 1,
+      "daos": [],
+      "has_constructor_arg": false
+    }
+  },
+  "imports": [
+    "package:drift/drift.dart",
+    "package:drift/native.dart",
+    "package:path_provider/path_provider.dart",
+    "package:path/path.dart",
+    "package:astrolabe_os/data/database/tables.dart"
+  ]
+}

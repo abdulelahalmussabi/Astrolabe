@@ -1,0 +1,11 @@
+{
+  "elements": {},
+  "imports": [
+    "package:flutter/material.dart",
+    "package:intl/intl.dart",
+    "package:astrolabe_os/core/math/astrolabe_stereographic.dart",
+    "package:astrolabe_os/core/math/astronomical_prayer_engine.dart",
+    "package:astrolabe_os/core/parsers/wasfaty_sms_parser.dart",
+    "package:astrolabe_os/features/astrolabe/presentation/widgets/astrolabe_canvas_painter.dart"
+  ]
+}

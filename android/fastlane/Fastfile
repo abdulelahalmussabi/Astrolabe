@@ -1,0 +1,22 @@
+default_platform(:android)
+
+platform :android do
+  desc "رفع نسخة AAB إلى مسار الاختبار الداخلي (Internal Testing Track) على Google Play Console"
+  lane :deploy_internal do
+    aab_path = "../../build/app/outputs/bundle/release/app-release.aab"
+
+    UI.user_error!("لم يتم العثور على ملف AAB في المسار: #{aab_path}") unless File.exist?(aab_path)
+
+    upload_to_play_store(
+      track: "internal",
+      aab: aab_path,
+      skip_upload_metadata: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true,
+      skip_upload_changelogs: false,
+      release_status: "completed"
+    )
+    
+    UI.success("✅ تم رفع النسخة بنجاح إلى مسار Google Play Internal Testing!")
+  end
+end

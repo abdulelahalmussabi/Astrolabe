@@ -1,0 +1,7 @@
+{
+  "elements": {},
+  "imports": [
+    "package:flutter/material.dart",
+    "package:astrolabe_os/core/math/astrolabe_stereographic.dart"
+  ]
+}
